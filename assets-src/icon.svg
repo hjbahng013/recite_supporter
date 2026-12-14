@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#2f5d50"/>
+  <rect x="96" y="352" width="320" height="6" rx="3" fill="#d9b25a"/>
+  <text x="256" y="300" text-anchor="middle" font-family="AppleMyungjo, 'Apple SD Gothic Neo', serif" font-size="210" font-weight="700" fill="#fffdf7">엡1</text>
+  <text x="256" y="412" text-anchor="middle" font-family="'Apple SD Gothic Neo', sans-serif" font-size="40" font-weight="700" letter-spacing="10" fill="#d9b25a">암송</text>
+</svg>

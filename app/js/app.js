@@ -1,0 +1,119 @@
+// 시작점: 본문을 읽고, 화면을 바꾼다.
+import { parseText, allChunks } from './text.js';
+import { createStore } from './record.js';
+import { detectEnv } from './env.js';
+import { h, clear } from './dom.js';
+import { createTapGuard } from './guard.js';
+import * as home from './views/home.js';
+import * as read from './views/read.js';
+import * as run from './views/run.js';
+import * as result from './views/result.js';
+import * as install from './views/install.js';
+
+const SCREENS = { home, read, run, result, install };
+const SKIP_INSTALL_KEY = 'eph1.skipInstall';
+const root = document.getElementById('app');
+
+// 저장소를 쓸 수 없는 브라우저에서도 앱이 열리게 한다.
+function safeStorage(name) {
+  try {
+    const storage = window[name];
+    storage.getItem('eph1.check');
+    return storage;
+  } catch {
+    const memory = new Map();
+    return {
+      getItem: (k) => (memory.has(k) ? memory.get(k) : null),
+      setItem: (k, v) => memory.set(k, String(v)),
+      removeItem: (k) => memory.delete(k),
+    };
+  }
+}
+
+const session = safeStorage('sessionStorage');
+let cleanup = null;
+
+// 화면이 바뀐 직후의 누르기는 버린다 (두 번 누르기의 두 번째가 새 버튼에 닿지 않게).
+const SCREEN_GUARD_MS = 300;
+const taps = createTapGuard();
+root.addEventListener('click', (event) => {
+  if (taps.blocked()) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+}, true);
+
+const ctx = {
+  text: { title: '암송', verses: [] },
+  chunks: [],
+  store: createStore(safeStorage('localStorage')),
+  env: detectEnv({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+    standalone: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  }),
+  installPrompt: null,
+  blockTaps(ms) {
+    taps.block(ms);
+  },
+  skipInstall() {
+    try {
+      session.setItem(SKIP_INSTALL_KEY, '1');
+    } catch {
+      // 저장하지 못해도 홈으로 가는 데는 지장이 없다.
+    }
+  },
+  go(screen, params = {}) {
+    if (cleanup) cleanup();
+    clear(root);
+    root.dataset.screen = screen;
+    cleanup = SCREENS[screen].render(root, ctx, params) || null;
+    taps.block(SCREEN_GUARD_MS);
+    window.scrollTo(0, 0);
+  },
+};
+
+// 안드로이드 크롬이 "설치할 수 있다"고 알려 주면 설치 버튼에 쓴다.
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  ctx.installPrompt = event;
+  window.dispatchEvent(new Event('eph1:installable'));
+});
+window.addEventListener('appinstalled', () => {
+  ctx.installPrompt = null;
+});
+
+function showLoadError() {
+  clear(root);
+  root.append(
+    h('section', { class: 'screen center' },
+      h('h1', { class: 'title' }, '본문을 불러오지 못했습니다'),
+      h('p', { class: 'muted' }, '인터넷에 연결한 뒤 다시 열어 주세요. 한 번 열린 뒤에는 인터넷 없이도 열립니다.'),
+      h('button', { class: 'btn primary', type: 'button', onClick: start }, '다시 시도'),
+    ),
+  );
+}
+
+async function start() {
+  try {
+    const response = await fetch('./ephesians1.md');
+    if (!response.ok) throw new Error(`본문 응답 ${response.status}`);
+    ctx.text = parseText(await response.text());
+    ctx.chunks = allChunks(ctx.text.verses);
+  } catch (error) {
+    console.error(error);
+    showLoadError();
+    return;
+  }
+  document.title = ctx.text.title;
+  const showInstall = !ctx.env.installed && ctx.env.platform !== 'other' && session.getItem(SKIP_INSTALL_KEY) !== '1';
+  ctx.go(showInstall ? 'install' : 'home');
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => console.error(error));
+  });
+}
+
+start();
