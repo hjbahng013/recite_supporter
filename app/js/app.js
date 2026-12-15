@@ -4,6 +4,7 @@ import { createStore } from './record.js';
 import { detectEnv } from './env.js';
 import { h, clear } from './dom.js';
 import { createTapGuard } from './guard.js';
+import { createNav } from './nav.js';
 import * as home from './views/home.js';
 import * as read from './views/read.js';
 import * as run from './views/run.js';
@@ -43,6 +44,23 @@ root.addEventListener('click', (event) => {
   }
 }, true);
 
+// 뒤로가기: 화면과 확인 창을 방문 기록에 맞춘다 (nav.js).
+const nav = createNav(window.history);
+window.addEventListener('popstate', (event) => nav.handlePop(event.state));
+nav.start();
+
+// base: 앱을 열자마자 보이는 화면. 방문 기록을 쌓지 않으므로 여기서 뒤로가기를 누르면 앱이 닫힌다.
+function show(screen, params, base) {
+  if (cleanup) cleanup();
+  clear(root);
+  root.dataset.screen = screen;
+  cleanup = SCREENS[screen].render(root, ctx, params) || null;
+  // 홈이 아닌 화면에서 뒤로가기를 누르면 홈으로 간다.
+  nav.setScreen(base || screen === 'home' ? null : () => show('home', {}, false));
+  taps.block(SCREEN_GUARD_MS);
+  window.scrollTo(0, 0);
+}
+
 const ctx = {
   text: { title: '암송', verses: [] },
   chunks: [],
@@ -64,12 +82,11 @@ const ctx = {
     }
   },
   go(screen, params = {}) {
-    if (cleanup) cleanup();
-    clear(root);
-    root.dataset.screen = screen;
-    cleanup = SCREENS[screen].render(root, ctx, params) || null;
-    taps.block(SCREEN_GUARD_MS);
-    window.scrollTo(0, 0);
+    show(screen, params, false);
+  },
+  // 확인 창을 열 때 쓴다. 뒤로가기를 누르면 onClose를 부른다. 돌려주는 함수로 창을 닫는다.
+  openLayer(onClose) {
+    return nav.open(onClose);
   },
 };
 
@@ -107,7 +124,7 @@ async function start() {
   }
   document.title = ctx.text.title;
   const showInstall = !ctx.env.installed && ctx.env.platform !== 'other' && session.getItem(SKIP_INSTALL_KEY) !== '1';
-  ctx.go(showInstall ? 'install' : 'home');
+  show(showInstall ? 'install' : 'home', {}, true);
 }
 
 if ('serviceWorker' in navigator) {

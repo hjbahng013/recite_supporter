@@ -25,6 +25,7 @@ const PRECACHE = [
   './js/grade.js',
   './js/guard.js',
   './js/labels.js',
+  './js/nav.js',
   './js/quiz.js',
   './js/record.js',
   './js/text.js',

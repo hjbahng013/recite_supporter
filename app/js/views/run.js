@@ -161,7 +161,8 @@ export function render(root, ctx, { mode }) {
     if (dialogHost.firstChild) return;
     // 아이폰은 입력 칸에 커서가 남아 있으면 키보드가 창을 가린다.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    const close = () => clear(dialogHost);
+    // 뒤로가기를 누르면 창만 닫힌다.
+    const close = ctx.openLayer(() => clear(dialogHost));
     dialogHost.append(
       h('div', { class: 'overlay', onClick: (e) => e.target === e.currentTarget && close() },
         h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'giveup-title' },
@@ -183,6 +184,11 @@ export function render(root, ctx, { mode }) {
   save();
 
   return () => {
+    // 뒤로가기로 나가면 도전은 중단 상태로 남는다. 방금까지 쓴 시간을 저장한다.
+    if (!ended && !outcome) {
+      addElapsed();
+      save();
+    }
     ended = true;
     clearTimers();
     clearInterval(ticker);

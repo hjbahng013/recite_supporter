@@ -30,7 +30,8 @@ export function render(root, ctx) {
     const saved = MODES.map((mode) => ctx.store.getRun(mode, total)).filter(Boolean);
     if (saved.length === 0) return ctx.go('read');
     if (dialogHost.firstChild) return;
-    const close = () => clear(dialogHost);
+    // 뒤로가기를 누르면 창만 닫힌다.
+    const close = ctx.openLayer(() => clear(dialogHost));
     dialogHost.append(
       h('div', { class: 'overlay', onClick: (e) => e.target === e.currentTarget && close() },
         h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'read-title' },
