@@ -106,6 +106,7 @@ export function render(root, ctx, { mode }) {
       allChunks: ctx.chunks,
       after,
       blockTaps: ctx.blockTaps,
+      keyboard: ctx.env.platform === 'other', // PC. 전체 암송에서 엔터키로 확인한다.
       // 같은 절에서 3번 틀리면 true를 돌려준다: 도전이 실패로 끝났다. 모드는 onFail로 결과 화면을 연다.
       onMistake() {
         const failed = addMistake(run);
