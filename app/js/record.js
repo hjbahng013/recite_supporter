@@ -3,8 +3,6 @@
 export const MODES = ['blank', 'box', 'typing'];
 export const MAX_VERSE_MISTAKES = 3; // 같은 절에서 이만큼 틀리면 도전이 실패로 끝난다.
 
-const bestKey = (mode) => `eph1.best.${mode}`;
-const runKey = (mode) => `eph1.run.${mode}`;
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
 const isAmount = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
@@ -45,7 +43,13 @@ function validRun(v, mode) {
   return v && typeof v === 'object' && v.mode === mode && isCount(v.index) && isCount(v.mistakes) && isAmount(v.elapsedMs);
 }
 
-export function createStore(storage) {
+// scope: 본문 범위의 이름. 범위가 다르면 절 수가 달라 기록을 견줄 수 없으므로 따로 저장한다.
+// 빈 값이면 장 전체를 쓰던 때의 칸을 쓴다.
+export function createStore(storage, scope = '') {
+  const prefix = scope ? `eph1.${scope}` : 'eph1';
+  const bestKey = (mode) => `${prefix}.best.${mode}`;
+  const runKey = (mode) => `${prefix}.run.${mode}`;
+
   function read(key) {
     try {
       const raw = storage.getItem(key);

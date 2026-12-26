@@ -1,5 +1,5 @@
 // 시작점: 본문을 읽고, 화면을 바꾼다.
-import { parseText, allChunks } from './text.js';
+import { parseText, allChunks, pickVerses } from './text.js';
 import { createStore } from './record.js';
 import { detectEnv } from './env.js';
 import { h, clear } from './dom.js';
@@ -13,6 +13,8 @@ import * as install from './views/install.js';
 
 const SCREENS = { home, read, run, result, install };
 const SKIP_INSTALL_KEY = 'eph1.skipInstall';
+// 암송에 쓰는 절의 범위. 본문 파일에는 장 전체가 있고, 이 범위의 절만 쓴다.
+const VERSE_RANGE = { from: 17, to: 23 };
 const root = document.getElementById('app');
 
 // 저장소를 쓸 수 없는 브라우저에서도 앱이 열리게 한다.
@@ -64,7 +66,7 @@ function show(screen, params, base) {
 const ctx = {
   text: { title: '암송', verses: [] },
   chunks: [],
-  store: createStore(safeStorage('localStorage')),
+  store: createStore(safeStorage('localStorage'), `${VERSE_RANGE.from}-${VERSE_RANGE.to}`),
   env: detectEnv({
     userAgent: navigator.userAgent,
     maxTouchPoints: navigator.maxTouchPoints,
@@ -115,7 +117,8 @@ async function start() {
   try {
     const response = await fetch('./ephesians1.md');
     if (!response.ok) throw new Error(`본문 응답 ${response.status}`);
-    ctx.text = parseText(await response.text());
+    const text = parseText(await response.text());
+    ctx.text = { title: text.title, verses: pickVerses(text.verses, VERSE_RANGE.from, VERSE_RANGE.to) };
     ctx.chunks = allChunks(ctx.text.verses);
   } catch (error) {
     console.error(error);

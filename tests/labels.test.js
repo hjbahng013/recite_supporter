@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODE_INFO, formatTime, verseLabel, recordLine, localDate } from '../app/js/labels.js';
+import { MODE_INFO, formatTime, verseLabel, recordLine, localDate, rangeLine } from '../app/js/labels.js';
 import { MODES } from '../app/js/record.js';
 
 test('모든 모드에 이름과 설명이 있다', () => {
@@ -36,4 +36,13 @@ test('recordLine은 절, 실수, 시간을 한 줄로 쓴다', () => {
 
 test('localDate는 현지 날짜를 YYYY-MM-DD로 쓴다', () => {
   assert.equal(localDate(new Date(2026, 11, 4, 23, 59)), '2026-12-04');
+});
+
+test('rangeLine은 절 수와 처음·끝 절 번호를 알려 준다', () => {
+  const verses = [17, 18, 19, 20, 21, 22, 23].map((number) => ({ number }));
+  assert.equal(rangeLine(verses), '전체 7절 · 17절부터 23절까지 도전합니다');
+});
+
+test('rangeLine: 절이 하나면 그 절만 말한다', () => {
+  assert.equal(rangeLine([{ number: 5 }]), '전체 1절 · 5절에 도전합니다');
 });
