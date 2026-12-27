@@ -48,8 +48,3 @@ export function verseText(verse) {
 export function allChunks(verses) {
   return verses.flatMap((v) => v.lines.flat());
 }
-
-// 절 번호가 from 이상 to 이하인 절만 남긴다.
-export function pickVerses(verses, from, to) {
-  return verses.filter((v) => v.number >= from && v.number <= to);
-}

@@ -196,23 +196,3 @@ test('giveUpAll은 중단된 도전이 없으면 아무것도 하지 않는다',
 test('giveUpAll은 저장소가 고장 나도 예외를 던지지 않는다', () => {
   assert.doesNotThrow(() => createStore(throwing).giveUpAll(23, 'd'));
 });
-
-test('범위 이름을 주면 기록과 도전을 다른 칸에 저장한다', () => {
-  const storage = fakeStorage();
-  const whole = createStore(storage);
-  whole.saveBestIfBetter('blank', r(10, 0, 100));
-  whole.saveRun({ ...newRun('box'), index: 9 });
-
-  const part = createStore(storage, '17-23');
-  assert.equal(part.getBest('blank'), null);
-  assert.equal(part.getRun('box', 23), null);
-
-  part.saveBestIfBetter('blank', { passed: 7, total: 7, mistakes: 1, timeMs: 50, date: 'd' });
-  part.saveRun({ ...newRun('box'), index: 2 });
-  assert.equal(part.getBest('blank').passed, 7);
-  assert.equal(part.getRun('box', 7).index, 2);
-
-  // 예전 범위의 기록은 그대로 남아 있다.
-  assert.deepEqual(whole.getBest('blank'), r(10, 0, 100));
-  assert.equal(whole.getRun('box', 23).index, 9);
-});

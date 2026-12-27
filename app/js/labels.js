@@ -22,14 +22,6 @@ export function verseLabel(title, number) {
   return m ? `${m[1].trim()} ${m[2]}:${number}` : `${number}절`;
 }
 
-// 홈 화면의 안내 한 줄. 쓰는 절의 수와 처음·끝 번호를 알려 준다.
-export function rangeLine(verses) {
-  const first = verses[0].number;
-  const last = verses[verses.length - 1].number;
-  const range = first === last ? `${first}절에` : `${first}절부터 ${last}절까지`;
-  return `전체 ${verses.length}절 · ${range} 도전합니다`;
-}
-
 export function recordLine(record) {
   return `${record.passed}/${record.total}절 · 실수 ${record.mistakes} · ${formatTime(record.timeMs)}`;
 }

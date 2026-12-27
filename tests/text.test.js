@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseText, normalize, verseText, allChunks, pickVerses } from '../app/js/text.js';
+import { parseText, normalize, verseText, allChunks } from '../app/js/text.js';
 
 const md = `# 제목\n\n- 규칙 ## 아님\n\n---\n\n## 1\n가 나 / 다, / 라\n마 / 바\n\n## 2\n\n## 3절\r\n사/아 /  / 자\r\n`;
 
@@ -48,19 +48,4 @@ test('verseText는 조각과 줄을 공백 하나로 잇는다', () => {
 
 test('allChunks는 장 전체의 조각을 순서대로 모은다', () => {
   assert.deepEqual(allChunks(parseText(md).verses), ['가 나', '다,', '라', '마', '바', '사', '아', '자']);
-});
-
-test('pickVerses는 절 번호가 범위 안인 절만 순서대로 남긴다', () => {
-  const verses = [16, 17, 18, 23, 24].map((number) => ({ number, lines: [['가']] }));
-  assert.deepEqual(pickVerses(verses, 17, 23).map((v) => v.number), [17, 18, 23]);
-});
-
-test('pickVerses: 범위에 드는 절이 없으면 빈 목록이다', () => {
-  assert.deepEqual(pickVerses([{ number: 1, lines: [['가']] }], 17, 23), []);
-});
-
-test('실제 본문에서 17~23절을 고르면 7절이다', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const md = await readFile(new URL('../app/ephesians1.md', import.meta.url), 'utf8');
-  assert.deepEqual(pickVerses(parseText(md).verses, 17, 23).map((v) => v.number), [17, 18, 19, 20, 21, 22, 23]);
 });

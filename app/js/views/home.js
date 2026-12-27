@@ -1,6 +1,6 @@
 import { h, clear } from '../dom.js';
 import { MODES } from '../record.js';
-import { MODE_INFO, recordLine, rangeLine } from '../labels.js';
+import { MODE_INFO, recordLine } from '../labels.js';
 
 export function render(root, ctx) {
   const total = ctx.text.verses.length;
@@ -9,7 +9,7 @@ export function render(root, ctx) {
     h('header', { class: 'masthead' },
       h('p', { class: 'eyebrow' }, '말씀 암송'),
       h('h1', { class: 'title' }, ctx.text.title),
-      total > 0 && h('p', { class: 'muted' }, rangeLine(ctx.text.verses)),
+      total > 0 && h('p', { class: 'muted' }, `전체 ${total}절 · 1절부터 끝까지 도전합니다`),
     ),
   );
 
